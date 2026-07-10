@@ -12,10 +12,18 @@ scope = [
     "https://www.googleapis.com/auth/drive"
 ]
 
-creds = Credentials.from_service_account_file(
-    "credentials/dashboard-tekanan-darah-dad01a993702.json",
-    scopes=scope
-)
+try:
+    # Streamlit Cloud
+    creds = Credentials.from_service_account_info(
+        st.secrets["gcp_service_account"],
+        scopes=scope
+    )
+except Exception:
+    # Local
+    creds = Credentials.from_service_account_file(
+        "credentials/dashboard-tekanan-darah-dad01a993702.json",
+        scopes=scope
+    )
 
 client = gspread.authorize(creds)
 
