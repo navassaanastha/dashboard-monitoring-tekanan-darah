@@ -335,12 +335,147 @@ Tensi Bawah ≥ 90 mmHg
             )
 
     st.divider()
+    
+    st.subheader("Tren Kategori Tekanan Darah per Bulan")
 
+    sheet_names = get_sheet_names()
+
+    trend_data = []
+
+    for sheet in sheet_names:
+
+        df_sheet = load_data(sheet)
+
+        if "Kategori Tekanan Darah" in df_sheet.columns:
+            kolom = "Kategori Tekanan Darah"
+        else:
+            kolom = "Kategori"
+
+        trend_data.append({
+            "Periode": sheet,
+            "Hipotensi": (df_sheet[kolom] == "Hipotensi").sum(),
+            "Normal": (df_sheet[kolom] == "Normal").sum(),
+            "Pre Hipertensi": (df_sheet[kolom] == "Pre Hipertensi").sum(),
+            "Hipertensi": (df_sheet[kolom] == "Hipertensi").sum()
+        })
+
+    trend = pd.DataFrame(trend_data)
+
+    c1, c2 = st.columns(2)
+    c3, c4 = st.columns(2)
+
+    grafik = [
+        ("Hipotensi", c1),
+        ("Normal", c2),
+        ("Pre Hipertensi", c3),
+        ("Hipertensi", c4),
+    ]
+
+    for kategori, col in grafik:
+
+        with col:
+
+            fig, ax = plt.subplots(figsize=(6,3))
+
+            ax.plot(
+                trend["Periode"],
+                trend[kategori],
+                marker="o"
+            )
+
+            ax.set_title(kategori)
+            ax.set_xlabel("Periode")
+            ax.set_ylabel("Jumlah")
+            ax.tick_params(axis="x", rotation=45)
+
+            st.pyplot(fig)
+            
+    st.divider()
+    st.subheader("Tren Kategori Tekanan Darah per Tahun")
+    # ===========================
+    # TREN TAHUNAN
+    # ===========================
+
+    sheet_names = get_sheet_names()
+
+    trend_tahun = []
+
+    for sheet in sheet_names:
+
+        df_sheet = load_data(sheet)
+
+        # Samakan nama kolom kategori
+        if "Kategori Tekanan Darah" in df_sheet.columns:
+            kolom = "Kategori Tekanan Darah"
+        else:
+            kolom = "Kategori"
+
+        # Ambil tahun dari nama sheet
+        try:
+            tahun = sheet.split()[-1]
+        except:
+            continue
+
+        trend_tahun.append({
+            "Tahun": tahun,
+            "Hipotensi": (df_sheet[kolom] == "Hipotensi").sum(),
+            "Normal": (df_sheet[kolom] == "Normal").sum(),
+            "Pre Hipertensi": (df_sheet[kolom] == "Pre Hipertensi").sum(),
+            "Hipertensi": (df_sheet[kolom] == "Hipertensi").sum()
+        })
+
+    trend_tahun = (
+        pd.DataFrame(trend_tahun)
+        .groupby("Tahun", as_index=False)
+        .sum()
+    )
+
+    fig, ax = plt.subplots(figsize=(10,5))
+
+    ax.plot(
+        trend_tahun["Tahun"],
+        trend_tahun["Hipotensi"],
+        marker="o",
+        label="Hipotensi"
+    )
+
+    ax.plot(
+        trend_tahun["Tahun"],
+        trend_tahun["Normal"],
+        marker="o",
+        label="Normal"
+    )
+
+    ax.plot(
+        trend_tahun["Tahun"],
+        trend_tahun["Pre Hipertensi"],
+        marker="o",
+        label="Pre Hipertensi"
+    )
+
+    ax.plot(
+        trend_tahun["Tahun"],
+        trend_tahun["Hipertensi"],
+        marker="o",
+        label="Hipertensi"
+    )
+
+    ax.set_title("Tren Kategori Tekanan Darah per Tahun")
+
+    ax.set_xlabel("Tahun")
+
+    ax.set_ylabel("Jumlah Pegawai")
+
+    ax.legend()
+
+    ax.grid(True)
+
+    st.pyplot(fig)
+        
     st.caption(
         "Dashboard Monitoring Tekanan Darah | Badan Pusat Statistik Provinsi Sumatera Selatan"
     )
-
-
+            
 # ======================================
 # MAIN
 # ======================================
